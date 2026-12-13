@@ -1,5 +1,6 @@
 """
 Клиент команды A: вызывает B (POST /eligibility-checks)
+URL соседа берётся из NEIGHBOR_URL (по умолчанию http://localhost:8082)
 """
 import os
 import json
@@ -7,8 +8,8 @@ import sys
 import httpx
 import time
 
-ELIGIBILITY_URL = os.environ.get("ELIGIBILITY_URL", "http://localhost:8082")
-TIMEOUT = 3  # секунд
+NEIGHBOR_URL = os.environ.get("NEIGHBOR_URL", "http://localhost:8082")
+TIMEOUT = 3
 
 
 def call_eligibility(course_id, cohort_id, learner_id, trace_id):
@@ -16,7 +17,7 @@ def call_eligibility(course_id, cohort_id, learner_id, trace_id):
     body = {"learnerId": learner_id, "courseId": course_id, "cohortId": cohort_id}
     start = time.time()
     try:
-        resp = httpx.post(f"{ELIGIBILITY_URL}/eligibility-checks", json=body, headers=headers, timeout=TIMEOUT)
+        resp = httpx.post(f"{NEIGHBOR_URL}/eligibility-checks", json=body, headers=headers, timeout=TIMEOUT)
         duration_ms = int((time.time() - start) * 1000)
         return {
             "step": "A→B",
